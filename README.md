@@ -19,3 +19,37 @@ An instant speed-to-lead AI voice agent (**Ava**) for Sunvale Solar, a residenti
 5. Handle edge cases: mid-sentence interruptions (barge-in), polite `do_not_contact` opt-out logging, voicemail/no-answer states, and strict guardrails against quoting prices or savings.
 
 ## Architecture
+Homeowner submits quote form
+|
+v
+Vapi + Twilio outbound call (< 5 sec)  ->  Ava qualifies & scores (Hot / Warm / Cold)
+|-- Tool 1: save_lead ----->  n8n webhook
+|                               |-- validate & map score
+|                               |-- create/update row (Airtable)
+|                               '-- instant alert (Hot leads)
+'-- Tool 2: book_callback ->  n8n webhook
+'-- update callback_slot in same row
+
+
+## Tech stack
+
+| Layer | Tool |
+|---|---|
+| Voice agent | Vapi + OpenAI |
+| Outbound telephony | Twilio |
+| Automation and webhooks | n8n |
+| Data and CRM | Airtable |
+
+## Repository layout
+
+AI_Voice_Lead_Qualification_Agent_Case_Study_Twilio.pdf   2-page project case study & workflow breakdown
+AI_Voice_Lead_Qualification_Agent_Image.jpeg              System architecture & portfolio preview image
+README.md                                                 Project overview and technical documentation
+
+
+## Notes
+
+- Calls run over a real outbound Twilio phone number connected to Vapi for live PSTN speed-to-lead dialing.
+- Splitting `save_lead` and `book_callback` ensures every lead is scored and logged even if the caller hangs up before choosing a slot, while preventing duplicate Airtable records.
+
+Built by Muhammad Mohsin, AI Automation Engineer.
